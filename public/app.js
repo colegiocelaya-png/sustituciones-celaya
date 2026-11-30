@@ -1770,7 +1770,7 @@ const Chat = {
     const day = S.days[date]; if (!day) return [];
     return [...new Set((day.subs || []).filter((s) => s.subId).map((s) => s.subId))];
   },
-  canTalk(date) { return S.canWrite !== false && (S.admin || this.participants(date).includes(S.me)); },
+  canTalk(date) { return S.canWrite !== false && (S.admin || (date >= todayStr() && this.participants(date).includes(S.me))); },
   watch() {
     if (this.unsub) { this.unsub(); this.unsub = null; }
     if (this.unsubSeen) { this.unsubSeen(); this.unsubSeen = null; }
@@ -1802,7 +1802,7 @@ const Chat = {
     }
     const ok = !!date && this.canTalk(date);
     this.input.disabled = !ok; this.send.disabled = !ok;
-    this.note.textContent = !date ? 'Todavía no tienes sustituciones, así que no hay ningún chat abierto.' : (!ok ? (S.canWrite === false ? 'Con tu nivel de acceso solo puedes leer los mensajes.' : 'Este día no tienes sustituciones. Puedes leer pero no escribir.') : '');
+    this.note.textContent = !date ? 'Todavía no tienes sustituciones, así que no hay ningún chat abierto.' : (!ok ? (S.canWrite === false ? 'Con tu nivel de acceso solo puedes leer los mensajes.' : (date < todayStr() ? 'Este chat está cerrado porque el día ya ha pasado. Puedes leerlo pero no escribir.' : 'Este día no tienes sustituciones. Puedes leer pero no escribir.')) : '');
     this.note.hidden = !this.note.textContent;
     this.renderMsgs();
   },

@@ -6,6 +6,10 @@ service cloud.firestore {
     function isAllowed() { return signedIn() && exists(/databases/$(database)/documents/access/$(email())); }
     function myTid() { return get(/databases/$(database)/documents/access/$(email())).data.get('tid', ''); }
     function inDay(date) { return get(/databases/$(database)/documents/days/$(date)).data.get('subIds', {}).get(myTid(), false) == true; }
+    // el chat del profesorado se cierra pasado el día (fecha UTC; la app lo cierra a medianoche hora española)
+    function notPast(date) {
+      return date >= string(request.time.year()) + '-' + (request.time.month() < 10 ? '0' : '') + string(request.time.month()) + '-' + (request.time.day() < 10 ? '0' : '') + string(request.time.day());
+    }
     function isAdmin() { return isAllowed() && get(/databases/$(database)/documents/access/$(email())).data.role == 'admin'; }
 
     // Lista de correos autorizados: cada persona puede leer su propia ficha; la jefatura, todas.
@@ -39,12 +43,12 @@ service cloud.firestore {
     match /chats/{date}/msgs/{m} {
       allow read: if isAdmin() || (isAllowed() && inDay(date));
       allow create: if isAllowed() && msgOk() && request.resource.data.uid == request.auth.uid
-        && (isAdmin() || (inDay(date) && request.resource.data.tid == myTid() && request.resource.data.jefe == false));
+        && (isAdmin() || (inDay(date) && notPast(date) && request.resource.data.tid == myTid() && request.resource.data.jefe == false));
       allow delete: if isAdmin();
     }
     match /chats/{date}/seen/{s} {
       allow read: if isAdmin() || (isAllowed() && inDay(date));
-      allow write: if isAdmin() || (isAllowed() && s == myTid() && inDay(date) && request.resource.data.keys().hasOnly(['ts', 'tid']));
+      allow write: if isAdmin() || (isAllowed() && s == myTid() && inDay(date) && notPast(date) && request.resource.data.keys().hasOnly(['ts', 'tid']));
     }
 
     // Dispositivos para notificaciones: cada persona solo toca los suyos

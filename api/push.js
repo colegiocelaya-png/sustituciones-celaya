@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
     if (acc.data().role !== 'admin') {
       // profesorado: un único aviso de chat dirigido a la jefatura
       const it = items[0], tid = acc.data().tid;
-      if (!it || it.kind !== 'chat-jefe' || !tid || typeof it.text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) return res.status(403).json({ error: 'forbidden' });
+      if (!it || it.kind !== 'chat-jefe' || !tid || typeof it.text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date)) || String(it.date) < new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })) return res.status(403).json({ error: 'forbidden' });
       const day = await db.doc('days/' + it.date).get();
       if (!day.exists || !((day.data().subIds || {})[tid])) return res.status(403).json({ error: 'forbidden' });
       const school = await db.doc('school/main').get();
