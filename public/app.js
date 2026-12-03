@@ -788,6 +788,13 @@ function fixPatioPablo() {
     });
   }
 }
+// Patios de diciembre reales (PDF del colegio): sustituyen al cuadro provisional una sola vez
+const PATIOS_DIC = {"2026-12-01":{"prim":["pablo","sergio","ricardo","conchi","miriam-f","eli"],"inf":["ana-hernandez","miriam-del-castillo","sonia","pilar","susana-ruiz"]},"2026-12-02":{"prim":["merche","alba","noelia","mar","gema","natalia"],"inf":["andrea","virginia-amor","ana-torres","carmen-gordillo","miriam-vela"]},"2026-12-03":{"prim":["eli","pablo","sergio","ricardo","conchi","miriam-f"],"inf":["miriam-del-castillo","sonia","belen","susana-ruiz","ana-hernandez"]},"2026-12-04":{"prim":["natalia","merche","alba","noelia","rebeca","gema"],"inf":["virginia-amor","ana-torres","carmen-gordillo","miriam-vela","andrea"]},"2026-12-09":{"prim":["miriam-f","eli","pablo","sergio","ricardo","conchi"],"inf":["sonia","pilar","susana-ruiz","ana-hernandez","miriam-del-castillo"]},"2026-12-10":{"prim":["gema","natalia","merche","alba","noelia","jorge"],"inf":["ana-torres","carmen-gordillo","miriam-vela","andrea","virginia-amor"]},"2026-12-11":{"prim":["conchi","miriam-f","eli","pablo","sergio","ricardo"],"inf":["jesus-canedo","susana-ruiz","ana-hernandez","miriam-del-castillo","sonia"]},"2026-12-14":{"prim":["mar","gema","natalia","merche","alba","noelia"],"inf":["carmen-gordillo","miriam-vela","andrea","virginia-amor","ana-torres"]},"2026-12-15":{"prim":["ricardo","conchi","miriam-f","eli","pablo","sergio"],"inf":["susana-ruiz","ana-hernandez","miriam-del-castillo","sonia","belen"]},"2026-12-16":{"prim":["noelia","jorge","gema","natalia","merche","alba"],"inf":["miriam-vela","andrea","virginia-amor","ana-torres","carmen-gordillo"]},"2026-12-17":{"prim":["sergio","ricardo","conchi","miriam-f","eli","pablo"],"inf":["ana-hernandez","miriam-del-castillo","sonia","pilar","susana-ruiz"]},"2026-12-18":{"prim":["alba","noelia","rebeca","gema","natalia","merche"],"inf":["andrea","virginia-amor","ana-torres","carmen-gordillo","miriam-vela"]},"2026-12-21":{"prim":["pablo","sergio","ricardo","conchi","miriam-f","eli"],"inf":["miriam-del-castillo","sonia","pilar","susana-ruiz","ana-hernandez"]},"2026-12-22":{"todos":true,"prim":[],"inf":[]}};
+function fixPatioDic() {
+  const m = '2026-12', doc = S.patios[m];
+  if (!S.loaded.patios || (doc && doc.real === 1)) return;
+  savePatio(m, (d) => { d.dates = JSON.parse(JSON.stringify(PATIOS_DIC)); d.real = 1; });
+}
 let unsubN = null;
 function subscribeNotifs() {
   if (window.pushApi && (S.me || S.admin)) window.pushApi.sync(S.me || '_admin');
@@ -2313,7 +2320,7 @@ async function boot() {
   S.db.collection('patios').onSnapshot((snap) => {
     S.patios = {}; snap.docs.forEach((d) => { S.patios[d.id] = d.data(); });
     S.loaded.patios = true; renderAll();
-    if (S.admin) fixPatioPablo();
+    if (S.admin) { fixPatioPablo(); fixPatioDic(); }
   }, () => {});
   S.db.collection('sm').onSnapshot((snap) => {
     S.sm = {}; snap.docs.forEach((d) => { S.sm[d.id] = d.data(); });
